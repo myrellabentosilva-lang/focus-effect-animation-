@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Efeito Focus Video - Transição em Loop</title>
+  <style>
+    /* Reset Básico */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Arial Black', Gadget, sans-serif;
+      background-color: #000;
+    }
+
+    /* Tela principal */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Imagem de Fundo - usando sunset.avif */
+    .background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('sunset.avif');
+      background-size: cover;
+      background-position: center;
+      will-change: filter;
+      /* Loop infinito: foco -> desfoque -> foco */
+      animation: focusBlur 6s ease-in-out infinite;
+    }
+
+    /* Texto Central "FOCUS" */
+    .title {
+      position: relative;
+      z-index: 10;
+      color: #ffffff;
+      font-size: clamp(3rem, 12vw, 9rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      user-select: none;
+      will-change: transform, opacity, filter;
+      animation: focusZoom 6s ease-in-out infinite;
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    }
+
+    /* Camada de desfoque extra para foreground (frente) */
+    .foreground-blur {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background-image: url('sunset.avif');
+      background-size: cover;
+      background-position: center;
+      mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+      filter: blur(15px);
+      will-change: filter, opacity;
+      animation: foregroundBlur 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Camada de desfoque extra para background (fundo) */
+    .background-blur {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background-image: url('sunset.avif');
+      background-size: cover;
+      background-position: center;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+      filter: blur(15px);
+      will-change: filter, opacity;
+      animation: backgroundBlur 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ============================================ */
+    /* ANIMAÇÕES                                     */
+    /* ============================================ */
+
+    /* Animação da imagem principal */
+    @keyframes focusBlur {
+      0%, 10% {
+        filter: blur(25px) brightness(0.7);
+        transform: scale(1.05);
+      }
+      35%, 65% {
+        filter: blur(0px) brightness(1);
+        transform: scale(1);
+      }
+      90%, 100% {
+        filter: blur(25px) brightness(0.7);
+        transform: scale(1.05);
+      }
+    }
+
+    /* Animação do texto */
+    @keyframes focusZoom {
+      0%, 10% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+        filter: blur(0px);
+        color: #ffffff;
+      }
+      35%, 65% {
+        transform: scale(3.5) translateY(-10%);
+        opacity: 0;
+        filter: blur(12px);
+        color: #ffd700;
+      }
+      90%, 100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+        filter: blur(0px);
+        color: #ffffff;
+      }
+    }
+
+    /* Animação do desfoque da frente (foreground) */
+    @keyframes foregroundBlur {
+      0%, 10% {
+        opacity: 0.8;
+        filter: blur(20px);
+        transform: scale(1.02);
+      }
+      35%, 65% {
+        opacity: 0;
+        filter: blur(5px);
+        transform: scale(1);
+      }
+      90%, 100% {
+        opacity: 0.8;
+        filter: blur(20px);
+        transform: scale(1.02);
+      }
+    }
+
+    /* Animação do desfoque do fundo (background) */
+    @keyframes backgroundBlur {
+      0%, 10% {
+        opacity: 0.8;
+        filter: blur(20px);
+        transform: scale(1.02);
+      }
+      35%, 65% {
+        opacity: 0;
+        filter: blur(5px);
+        transform: scale(1);
+      }
+      90%, 100% {
+        opacity: 0.8;
+        filter: blur(20px);
+        transform: scale(1.02);
+      }
+    }
+
+    /* Efeito de vinheta (bordas escuras) */
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
+      z-index: 3;
+      pointer-events: none;
+      animation: vignettePulse 6s ease-in-out infinite;
+    }
+
+    @keyframes vignettePulse {
+      0%, 10% {
+        opacity: 0.3;
+      }
+      35%, 65% {
+        opacity: 0.8;
+      }
+      90%, 100% {
+        opacity: 0.3;
+      }
+    }
+
+    /* Pequeno indicador de loading no canto */
+    .status {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.8rem;
+      font-family: monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* Responsivo - ajustes para telas menores */
+    @media (max-width: 768px) {
+      .foreground-blur,
+      .background-blur {
+        height: 40%;
+      }
+      
+      .title {
+        font-size: clamp(2rem, 10vw, 4rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="viewport">
+    <!-- Imagem principal -->
+    <div class="background"></div>
+    
+    <!-- Camadas de desfoque para efeito 3D -->
+    <div class="foreground-blur"></div>
+    <div class="background-blur"></div>
+    
+    <!-- Vinheta para dar profundidade -->
+    <div class="vignette"></div>
+    
+    <!-- Texto FOCUS -->
+    <h1 class="title">FOCUS</h1>
+    
+    <!-- Status -->
+    <div class="status">● FOCUS LOOP</div>
+  </div>
+
+</body>
+</html>
